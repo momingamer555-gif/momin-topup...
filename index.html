@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momin TopUp</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;padding:18px
+}
+.container{max-width:480px;margin:auto}
+.header{text-align:center;padding:20px}
+.header h1{color:#20e6a0;font-size:30px}
+.card{
+ background:#17213a;padding:20px;
+ border-radius:15px;margin-bottom:15px;
+ border:1px solid #34415e
+}
+label{display:block;margin:13px 0 7px}
+input,select{
+ width:100%;padding:13px;border-radius:8px;
+ border:1px solid #52617e;background:#0c1427;
+ color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;background:#16cf8b;
+ color:#061a12;border:0;border-radius:9px;
+ font-size:17px;font-weight:bold;margin-top:18px
+}
+.pay{background:#092c2b;padding:15px;border-radius:10px}
+.copy{background:#176dcb;color:white;padding:8px;margin-top:8px}
+#msg{margin-top:15px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+<h1>MOMIN TOPUP</h1>
+<p>Free Fire Diamond TopUp</p>
+</div>
+
+<div class="card">
+<h3>Payment Information</h3>
+<div class="pay">
+<p>bKash Personal: <b>01337593026</b></p>
+<p>Nagad Personal: <b>01337593026</b></p>
+<p>Send Money করে Transaction ID জমা দিন।</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Place Your Order</h3>
+
+<form id="orderForm">
+
+<label>Your Name</label>
+<input id="name" required placeholder="আপনার নাম">
+
+<label>Free Fire Player ID</label>
+<input id="uid" required inputmode="numeric"
+placeholder="Player ID">
+
+<label>Select Diamond Package</label>
+<select id="pack" required>
+<option value="">প্যাকেজ নির্বাচন করুন</option>
+<option>25 Diamonds</option>
+<option>50 Diamonds</option>
+<option>115 Diamonds</option>
+<option>240 Diamonds</option>
+<option>355 Diamonds</option>
+<option>610 Diamonds</option>
+<option>Weekly Membership</option>
+<option>Monthly Membership</option>
+</select>
+
+<label>Amount (৳)</label>
+<input id="amount" type="number" min="1"
+required placeholder="টাকার পরিমাণ">
+
+<label>Payment Method</label>
+<select id="method" required>
+<option value="">নির্বাচন করুন</option>
+<option>bKash</option>
+<option>Nagad</option>
+</select>
+
+<label>Sender Number</label>
+<input id="sender" required placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন">
+
+<label>Transaction ID</label>
+<input id="trx" required placeholder="Transaction ID">
+
+<button type="submit" id="submitBtn">
+SUBMIT ORDER
+</button>
+
+</form>
+<div id="msg"></div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyC3wx8C-SxIObHJDCEpM_OEqxo9By6PN_8",
+ authDomain: "momin-topup.firebaseapp.com",
+ databaseURL: "https://momin-topup-default-rtdb.firebaseio.com",
+ projectId: "momin-topup",
+ storageBucket: "momin-topup.firebasestorage.app",
+ messagingSenderId: "133601902370",
+ appId: "1:133601902370:web:3eb5b12bf3ec4017fa2f7b",
+ measurementId: "G-G8W44E88Q4"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+document.getElementById("orderForm")
+.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ const btn=document.getElementById("submitBtn");
+ const msg=document.getElementById("msg");
+
+ btn.disabled=true;
+ btn.innerText="Submitting...";
+
+ const order={
+  customerName:document.getElementById("name").value.trim(),
+  playerId:document.getElementById("uid").value.trim(),
+  package:document.getElementById("pack").value,
+  packageDetails:document.getElementById("pack").value,
+  amount:Number(document.getElementById("amount").value),
+  paymentMethod:document.getElementById("method").value,
+  senderNumber:document.getElementById("sender").value.trim(),
+  trxId:document.getElementById("trx").value.trim(),
+  status:"Pending",
+  createdAt:firebase.database.ServerValue.TIMESTAMP
+ };
+
+ try{
+  const result=await db.ref("orders").push(order);
+  msg.innerHTML="Order submitted successfully!<br>Order ID: "+result.key;
+  document.getElementById("orderForm").reset();
+ }catch(error){
+  msg.innerText="Order failed: "+error.message;
+ }
+ btn.disabled=false;
+ btn.innerText="SUBMIT ORDER";
+});
+</script>
+</body>
+</html>
